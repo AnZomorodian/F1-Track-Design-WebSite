@@ -1,0 +1,438 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: F1 Track Designer API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: users
+    description: User operations
+  - name: tracks
+    description: Track operations
+  - name: stats
+    description: Aggregate stats
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create or login a user (by username)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserBody"
+      responses:
+        "200":
+          description: User created or returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+  /users/{userId}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+  /tracks:
+    get:
+      operationId: listTracks
+      tags: [tracks]
+      summary: List all tracks
+      parameters:
+        - name: authorId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of tracks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Track"
+    post:
+      operationId: createTrack
+      tags: [tracks]
+      summary: Create a new track
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTrackBody"
+      responses:
+        "200":
+          description: Created track
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Track"
+  /tracks/popular:
+    get:
+      operationId: listPopularTracks
+      tags: [tracks]
+      summary: Trending tracks (most recent + featured)
+      responses:
+        "200":
+          description: List of popular tracks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Track"
+  /tracks/{trackId}:
+    get:
+      operationId: getTrack
+      tags: [tracks]
+      summary: Get a single track
+      parameters:
+        - name: trackId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Track
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Track"
+    put:
+      operationId: updateTrack
+      tags: [tracks]
+      summary: Update a track
+      parameters:
+        - name: trackId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTrackBody"
+      responses:
+        "200":
+          description: Updated track
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Track"
+    delete:
+      operationId: deleteTrack
+      tags: [tracks]
+      summary: Delete a track
+      parameters:
+        - name: trackId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+  /tracks/{trackId}/like:
+    post:
+      operationId: likeTrack
+      tags: [tracks]
+      summary: Like a track (increment like count)
+      parameters:
+        - name: trackId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated track
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Track"
+  /stats/overview:
+    get:
+      operationId: getStatsOverview
+      tags: [stats]
+      summary: Aggregate statistics
+      responses:
+        "200":
+          description: Stats overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsOverview"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+        createdAt:
+          type: string
+        trackCount:
+          type: integer
+      required:
+        - id
+        - username
+        - createdAt
+        - trackCount
+    CreateUserBody:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 2
+          maxLength: 30
+      required:
+        - username
+    Waypoint:
+      type: object
+      properties:
+        x:
+          type: number
+        y:
+          type: number
+        sector:
+          type: integer
+          enum: [1, 2, 3]
+      required:
+        - x
+        - y
+        - sector
+    Corner:
+      type: object
+      properties:
+        waypointIndex:
+          type: integer
+        number:
+          type: integer
+      required:
+        - waypointIndex
+        - number
+    DrsZone:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        detectionWaypointIndex:
+          type: integer
+        zoneStartWaypointIndex:
+          type: integer
+        zoneEndWaypointIndex:
+          type: integer
+      required:
+        - id
+        - label
+        - detectionWaypointIndex
+        - zoneStartWaypointIndex
+        - zoneEndWaypointIndex
+    SpeedTrap:
+      type: object
+      properties:
+        id:
+          type: string
+        waypointIndex:
+          type: integer
+      required:
+        - id
+        - waypointIndex
+    TrackData:
+      type: object
+      properties:
+        waypoints:
+          type: array
+          items:
+            $ref: "#/components/schemas/Waypoint"
+        corners:
+          type: array
+          items:
+            $ref: "#/components/schemas/Corner"
+        drsZones:
+          type: array
+          items:
+            $ref: "#/components/schemas/DrsZone"
+        speedTraps:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpeedTrap"
+        startWaypointIndex:
+          type: integer
+        closed:
+          type: boolean
+      required:
+        - waypoints
+        - corners
+        - drsZones
+        - speedTraps
+        - startWaypointIndex
+        - closed
+    Track:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        country:
+          type: string
+        description:
+          type: string
+        authorId:
+          type: string
+        authorName:
+          type: string
+        likes:
+          type: integer
+        data:
+          $ref: "#/components/schemas/TrackData"
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - name
+        - country
+        - description
+        - authorId
+        - authorName
+        - likes
+        - data
+        - createdAt
+        - updatedAt
+    CreateTrackBody:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        country:
+          type: string
+          maxLength: 60
+        description:
+          type: string
+          maxLength: 400
+        authorId:
+          type: string
+        data:
+          $ref: "#/components/schemas/TrackData"
+      required:
+        - name
+        - country
+        - description
+        - authorId
+        - data
+    UpdateTrackBody:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        country:
+          type: string
+          maxLength: 60
+        description:
+          type: string
+          maxLength: 400
+        data:
+          $ref: "#/components/schemas/TrackData"
+      required:
+        - name
+        - country
+        - description
+        - data
+    DeleteResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success
+    StatsOverview:
+      type: object
+      properties:
+        trackCount:
+          type: integer
+        userCount:
+          type: integer
+        totalLikes:
+          type: integer
+        latestTrack:
+          oneOf:
+            - $ref: "#/components/schemas/Track"
+            - type: "null"
+      required:
+        - trackCount
+        - userCount
+        - totalLikes
+        - latestTrack

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "F1 Track Designer"
+version = "1.0.0"
+id = "artifacts/f1-track-builder"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22116
+
+[services.development]
+run = "pnpm --filter @workspace/f1-track-builder run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/f1-track-builder", "run", "build" ]
+publicDir = "artifacts/f1-track-builder/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22116"
+BASE_PATH = "/"
